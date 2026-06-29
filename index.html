@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Чередование гласных в корнях — Игра для 6 класса</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f5f3f8;
+            --card-bg: #ffffff;
+            --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            --card-hover-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+            --text: #2d2a3a;
+            --text-light: #5c5770;
+            --accent: #6c5ce7;
+            --accent-light: #a29bfe;
+            --correct: #27ae60;
+            --correct-light: #d4f5e4;
+            --incorrect: #e74c3c;
+            --incorrect-light: #fde2df;
+            --border: #e8e5f0;
+            --gold: #f39c12;
+            --modal-overlay: rgba(30, 25, 45, 0.55);
+            --font: 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            --radius-sm: 12px;
+            --radius: 18px;
+            --radius-lg: 24px;
+            --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font);
+            background: linear-gradient(160deg, #f0ecfc 0%, #f8f5fb 30%, #eef4fb 65%, #f5f0f8 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* ============ ФОН С ПЛАВАЮЩИМИ БУКВАМИ ============ */
+        .bg-letters {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .bg-letter {
+            position: absolute;
+            font-family: var(--font);
+            font-weight: 800;
+            color: rgba(108, 92, 231, 0.07);
+            animation: floatLetter var(--dur) ease-in-out infinite;
+            animation-delay: var(--delay);
+            font-size: var(--size);
+            left: var(--x);
+            top: var(--y);
+            will-change: transform;
+        }
+        @keyframes floatLetter {
+            0%,
+            100% {
+                transform: translate(0, 0) rotate(0deg) scale(1);
+            }
+            15% {
+                transform: translate(40px, -55px) rotate(8deg) scale(1.15);
+            }
+            30% {
+                transform: translate(-25px, -95px) rotate(-5deg) scale(0.9);
+            }
+            50% {
+                transform: translate(55px, -40px) rotate(12deg) scale(1.08);
+            }
+            65% {
+                transform: translate(-45px, -70px) rotate(-10deg) scale(0.94);
+            }
+            80% {
+                transform: translate(20px, -25px) rotate(3deg) scale(1.05);
+            }
+            100% {
+                transform: translate(0, 0) rotate(0deg) scale(1);
+            }
+        }
+        @keyframes floatLetterAlt {
+            0%,
+            100% {
+                transform: translate(0, 0) rotate(0deg) scale(1);
+            }
+            20% {
+                transform: translate(-50px, -60px) rotate(-7deg) scale(1.12);
+            }
+            40% {
+                transform: translate(30px, -100px) rotate(6deg) scale(0.88);
+            }
+            55% {
+                transform: translate(-35px, -35px) rotate(-11deg) scale(1.1);
+            }
+            75% {
+                transform: translate(45px, -80px) rotate(9deg) scale(0.92);
+            }
+            100% {
+                transform: translate(0, 0) rotate(0deg) scale(1);
+            }
+        }
+
+        /* ============ ОСНОВНОЙ КОНТЕЙНЕР ============ */
+        .main-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 700px;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: var(--radius-lg);
+            padding: 30px 28px 34px;
+            box-shadow: 0 12px 48px rgba(60, 40, 100, 0.09), 0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+            border: 1px solid rgba(200, 190, 220, 0.25);
+        }
+
+        /* ============ ЗАГОЛОВОК ============ */
+        .header {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .header .icon-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 4px;
+        }
+        .header .icon-title .book-icon {
+            font-size: 38px;
+            animation: bounceIcon 2.2s ease-in-out infinite;
+        }
+        @keyframes bounceIcon {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-14px);
+            }
+            50% {
+                transform: translateY(0);
+            }
+            70% {
+                transform: translateY(-7px);
+            }
+            85% {
+                transform: translateY(0);
+            }
+        }
+        .header h1 {
+            font-size: clamp(1.4rem, 3vw, 1.85rem);
+            font-weight: 800;
+            color: var(--text);
+            letter-spacing: -0.3px;
+            line-height: 1.2;
+        }
+        .header .subtitle {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            font-weight: 500;
+            letter-spacing: 0.2px;
+        }
+
+        /* ============ ПАНЕЛЬ СЧЁТА ============ */
+        .score-panel {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 14px 0 22px;
+            padding: 14px 20px;
+            background: #fff;
+            border-radius: var(--radius);
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border);
+        }
+        .score-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--text);
+        }
+        .score-item .emoji {
+            font-size: 1.5rem;
+        }
+        .score-value {
+            display: inline-block;
+            background: linear-gradient(135deg, #6c5ce7, #8b7cf0);
+            color: #fff;
+            border-radius: 20px;
+            padding: 5px 16px;
+            font-weight: 800;
+            font-size: 1.15rem;
+            min-width: 48px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        .score-value.pulse {
+            animation: pulseScore 0.5s ease-out;
+        }
+        @keyframes pulseScore {
+            0% {
+                transform: scale(1);
+            }
+            30% {
+                transform: scale(1.35);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        .progress-text {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+        .progress-dots {
+            display: flex;
+            gap: 3px;
+            flex-wrap: wrap;
+            max-width: 100px;
+            justify-content: center;
+        }
+        .progress-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #dcd7f0;
+            transition: all 0.3s ease;
+        }
+        .progress-dot.done-correct {
+            background: var(--correct);
+            box-shadow: 0 0 6px rgba(39, 174, 96, 0.4);
+        }
+        .progress-dot.done-incorrect {
+            background: var(--incorrect);
+            box-shadow: 0 0 6px rgba(231, 76, 60, 0.4);
+        }
+
+        /* ============ СЕТКА КВАДРАТОВ ============ */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+        .card {
+            aspect-ratio: 1 / 1;
+            background: var(--card-bg);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: 800;
+            font-size: clamp(1.3rem, 2.5vw, 1.7rem);
+            color: var(--text);
+            border: 3px solid transparent;
+            box-shadow: var(--card-shadow);
+            transition: all var(--transition);
+            position: relative;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+            min-width: 55px;
+        }
+        .card:hover:not(.answered) {
+            transform: translateY(-4px);
+            box-shadow: var(--card-hover-shadow);
+            border-color: var(--accent-light);
+            background: #faf8ff;
+        }
+        .card:active:not(.answered) {
+            transform: scale(0.94);
+            transition: transform 0.1s ease;
+        }
+        .card.answered {
+            cursor: default;
+            pointer-events: none;
+        }
+        .card.correct-card {
+            border-color: var(--correct) !important;
+            background: var(--correct-light) !important;
+            box-shadow: 0 0 0 6px rgba(39, 174, 96, 0.08);
+        }
+        .card.incorrect-card {
+            border-color: var(--incorrect) !important;
+            background: var(--incorrect-light) !important;
+            box-shadow: 0 0 0 6px rgba(231, 76, 60, 0.08);
+        }
+        .card .card-number {
+            transition: transform 0.3s ease;
+        }
+        .card.answered .card-number {
+            opacity: 0.65;
+        }
+        .card .result-icon {
+            position: absolute;
+            top: 7px;
+            right: 9px;
+            font-size: 1rem;
+            opacity: 0;
+            transform: scale(0);
+            transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .card.answered .result-icon {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .card.correct-card .result-icon {
+            color: var(--correct);
+        }
+        .card.incorrect-card .result-icon {
+            color: var(--incorrect);
+        }
+
+        /* ============ МОДАЛЬНОЕ ОКНО ============ */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--modal-overlay);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .modal-dialog {
+            background: #fff;
+            border-radius: var(--radius-lg);
+            padding: 28px 26px 24px;
+            width: 100%;
+            max-width: 520px;
+            box-shadow: 0 20px 60px rgba(30, 20, 50, 0.2);
+            transform: translateY(30px) scale(0.94);
+            transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            text-align: center;
+        }
+        .modal-overlay.active .modal-dialog {
+            transform: translateY(0) scale(1);
+        }
+        .modal-dialog .question-number {
+            display: inline-block;
+            background: var(--accent);
+            color: #fff;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            line-height: 40px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            margin-bottom: 14px;
+        }
+        .modal-dialog .question-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text);
+            line-height: 1.55;
+            margin-bottom: 20px;
+            padding: 0 6px;
+        }
+        .modal-dialog .btn-row {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .modal-dialog .btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 13px 22px;
+            border-radius: 30px;
+            font-family: var(--font);
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            border: 2.5px solid transparent;
+            transition: all var(--transition);
+            letter-spacing: 0.3px;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-truth {
+            background: #eef7ee;
+            color: #1e7a3e;
+            border-color: #c3e6cc;
+        }
+        .btn-truth:hover:not(:disabled) {
+            background: #d9f2de;
+            border-color: #27ae60;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(39, 174, 96, 0.2);
+        }
+        .btn-lie {
+            background: #fef3f2;
+            color: #b33a2e;
+            border-color: #f5ccc7;
+        }
+        .btn-lie:hover:not(:disabled) {
+            background: #fde8e5;
+            border-color: #e74c3c;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.2);
+        }
+        .btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+            pointer-events: none;
+        }
+        .btn.correct-chosen {
+            background: #27ae60 !important;
+            color: #fff !important;
+            border-color: #1e8c4c !important;
+            box-shadow: 0 0 0 8px rgba(39, 174, 96, 0.18) !important;
+            animation: glowGreen 0.6s ease-out;
+        }
+        .btn.incorrect-chosen {
+            background: #e74c3c !important;
+            color: #fff !important;
+            border-color: #c0392b !important;
+            box-shadow: 0 0 0 8px rgba(231, 76, 60, 0.18) !important;
+            animation: glowRed 0.6s ease-out;
+        }
+        .btn.correct-highlight {
+            border-color: #27ae60 !important;
+            box-shadow: 0 0 0 6px rgba(39, 174, 96, 0.15) !important;
+            background: #eafaf1 !important;
+        }
+        @keyframes glowGreen {
+            0% {
+                box-shadow: 0 0 0 0 rgba(39, 174, 96, 0.6);
+            }
+            100% {
+                box-shadow: 0 0 0 8px rgba(39, 174, 96, 0.18);
+            }
+        }
+        @keyframes glowRed {
+            0% {
+                box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.6);
+            }
+            100% {
+                box-shadow: 0 0 0 8px rgba(231, 76, 60, 0.18);
+            }
+        }
+        .confirmation-text {
+            margin-top: 18px;
+            padding: 14px 16px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            display: none;
+            animation: fadeInUp 0.35s ease-out;
+        }
+        .confirmation-text.show {
+            display: block;
+        }
+        .confirmation-text.correct-conf {
+            background: var(--correct-light);
+            color: #145a2e;
+            border: 1px solid #b8e6cc;
+        }
+        .confirmation-text.incorrect-conf {
+            background: var(--incorrect-light);
+            color: #6b1f18;
+            border: 1px solid #f0c4bf;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .close-btn {
+            display: none;
+            margin-top: 16px;
+            padding: 10px 28px;
+            border-radius: 25px;
+            background: #f0edf7;
+            border: 2px solid #d5cee8;
+            font-family: var(--font);
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            color: var(--text);
+            transition: all var(--transition);
+            letter-spacing: 0.2px;
+        }
+        .close-btn:hover {
+            background: #e4def5;
+            border-color: #b8a9e0;
+            transform: translateY(-2px);
+        }
+        .close-btn.show {
+            display: inline-block;
+            animation: fadeInUp 0.4s ease-out;
+        }
+
+        /* ============ ЗАВЕРШАЮЩИЙ ЭКРАН ============ */
+        .completion-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--modal-overlay);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+        .completion-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .completion-card {
+            background: #fff;
+            border-radius: var(--radius-lg);
+            padding: 32px 28px;
+            text-align: center;
+            max-width: 440px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(30, 20, 50, 0.25);
+            transform: translateY(30px) scale(0.9);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .completion-overlay.active .completion-card {
+            transform: translateY(0) scale(1);
+        }
+        .completion-card .trophy {
+            font-size: 70px;
+            animation: bounceIcon 1.5s ease-in-out infinite;
+        }
+        .completion-card h2 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin: 10px 0 6px;
+            color: var(--text);
+        }
+        .completion-card .final-score {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #6c5ce7, #f39c12);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 8px 0;
+        }
+        .completion-card .grade-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 16px;
+        }
+        .completion-card .restart-btn {
+            padding: 12px 30px;
+            border-radius: 30px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            font-family: var(--font);
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            letter-spacing: 0.3px;
+            transition: all var(--transition);
+        }
+        .completion-card .restart-btn:hover {
+            background: #5a4bd1;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(108, 92, 231, 0.35);
+        }
+
+        /* ============ АДАПТИВНОСТЬ ============ */
+        @media (max-width: 600px) {
+            .main-container {
+                padding: 18px 12px 22px;
+                border-radius: var(--radius);
+            }
+            .grid {
+                gap: 8px;
+            }
+            .card {
+                border-radius: 10px;
+                font-size: 1.1rem;
+                border-width: 2.5px;
+            }
+            .card .result-icon {
+                top: 4px;
+                right: 5px;
+                font-size: 0.8rem;
+            }
+            .modal-dialog {
+                padding: 20px 16px 18px;
+                border-radius: var(--radius);
+            }
+            .modal-dialog .question-text {
+                font-size: 0.95rem;
+            }
+            .modal-dialog .btn {
+                padding: 11px 16px;
+                font-size: 0.9rem;
+                min-width: 100px;
+            }
+            .score-panel {
+                gap: 10px;
+                padding: 10px 14px;
+            }
+            .score-item {
+                font-size: 0.9rem;
+            }
+            .header h1 {
+                font-size: 1.25rem;
+            }
+        }
+        @media (max-width: 380px) {
+            .grid {
+                gap: 5px;
+                grid-template-columns: repeat(4, 1fr);
+            }
+            .card {
+                font-size: 0.95rem;
+                border-width: 2px;
+                border-radius: 8px;
+            }
+            .card .result-icon {
+                top: 2px;
+                right: 3px;
+                font-size: 0.7rem;
+            }
+            .modal-dialog .btn-row {
+                gap: 8px;
+            }
+            .modal-dialog .btn {
+                min-width: 80px;
+                padding: 10px 12px;
+                font-size: 0.85rem;
+                border-radius: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Фон с плавающими буквами -->
+    <div class="bg-letters" id="bgLetters"></div>
+
+    <!-- Основной контейнер -->
+    <div class="main-container">
+        <div class="header">
+            <div class="icon-title">
+                <span class="book-icon">📖</span>
+                <h1>Чередование гласных<br>в корнях</h1>
+            </div>
+            <p class="subtitle">Определи: правда или ложь?</p>
+        </div>
+
+        <!-- Панель счёта -->
+        <div class="score-panel">
+            <div class="score-item">
+                <span class="emoji">⭐</span>
+                <span>Баллы:</span>
+                <span class="score-value" id="scoreDisplay">0</span>
+            </div>
+            <div class="score-item">
+                <span class="emoji">📝</span>
+                <span>Отвечено:</span>
+                <span id="answeredCount">0</span>/16
+            </div>
+            <div class="progress-dots" id="progressDots"></div>
+        </div>
+
+        <!-- Сетка квадратов -->
+        <div class="grid" id="cardGrid"></div>
+    </div>
+
+    <!-- Модальное окно с вопросом -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-dialog" id="modalDialog">
+            <div class="question-number" id="questionNumber">1</div>
+            <p class="question-text" id="questionText"></p>
+            <div class="btn-row">
+                <button class="btn btn-truth" id="btnTruth" onclick="submitAnswer(true)">✅ ПРАВДА</button>
+                <button class="btn btn-lie" id="btnLie" onclick="submitAnswer(false)">❌ ЛОЖЬ</button>
+            </div>
+            <div class="confirmation-text" id="confirmationText"></div>
+            <button class="close-btn" id="closeBtn" onclick="closeModal()">Закрыть ✕</button>
+        </div>
+    </div>
+
+    <!-- Завершающий экран -->
+    <div class="completion-overlay" id="completionOverlay">
+        <div class="completion-card">
+            <div class="trophy">🏆</div>
+            <h2>Игра завершена!</h2>
+            <div class="final-score" id="finalScore">0</div>
+            <p class="grade-text" id="gradeText"></p>
+            <button class="restart-btn" onclick="restartGame()">🔄 Сыграть ещё раз</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ============ ВОПРОСЫ ============
+            const questions = [{
+                id: 1,
+                statement: 'В корне <b>-лаг-/-лож-</b> пишется <b>А</b>, если после корня стоит суффикс <b>-а-</b>.',
+                isTrue: true,
+                explanation: '✅ <b>Верно!</b> В корне -лаг-/-лож- перед Г пишется А (если есть суффикс -а-: пола<b>г</b>ать), перед Ж — О (поло<b>ж</b>ить).'
+            }, {
+                id: 2,
+                statement: 'В корне <b>-раст-/-рос-</b> <u>всегда</u> пишется буква <b>А</b>.',
+                isTrue: false,
+                explanation: '❌ <b>Неверно.</b> Перед СТ и Щ — А (расти, выращивать), но перед С — О (вырос). Есть исключения: росток, отрасль, Ростов, Ростислав, ростовщик.'
+            }, {
+                id: 3,
+                statement: 'В корне <b>-гар-/-гор-</b> под ударением пишется <b>А</b>, без ударения — <b>О</b>.',
+                isTrue: true,
+                explanation: '✅ <b>Верно!</b> Под ударением — А (загáр), без ударения — О (горéть, загорáть). Исключения: выгарки, изгарь, пригарь.'
+            }, {
+                id: 4,
+                statement: 'В корне <b>-зар-/-зор-</b> без ударения всегда пишется буква <b>А</b>.',
+                isTrue: true,
+                explanation: '✅ <b>Верно!</b> Без ударения — А (заря́, зарни́ца), под ударением — то, что слышится (зо́ри, за́рево).'
+            }, {
+                id: 5,
+                statement: 'В корнях <b>-бер-/-бир-</b>, <b>-дер-/-дир-</b> выбор гласной зависит от наличия суффикса <b>-а-</b> после корня.',
+                isTrue: true,
+                explanation: '✅ <b>Верно!</b> Пишется И, если после корня есть суффикс -а- (замирáть), и Е, если суффикса -а- нет (замерéть).'
+            }, {
+                id: 6,
+                statement: 'В слове <b>«загорать»</b> в корне пишется буква <b>А</b>, потому что она находится <u>под ударением</u>.',
+                isTrue: false,
+                explanation: '❌ <b>Неверно.</b> В слове «загорать» корень -гор- безударный, поэтому пишется О. Под ударением — А (загáр), без ударения — О (загорáть).'
+            }, {
+                id: 7,
+                statement: 'В корне <b>-кас-/-кос-</b> пишется <b>А</b>, если после корня есть суффикс <b>-а-</b>.',
+                isTrue: true,
+                explanation: '✅ <b>Верно!</b> Если после корня следует суффикс -а- — А (касáться), если суффикса -а- нет — О (коснýться).'
+            }, {
+                id: 8,
+                statement: 'В корне <b>-раст-/-ращ-/-рос-</b> перед <b>СТ</b> и <b>Щ</b> пишется <b>А</b>, перед <b>С</b> пишется <b>О</b>.',
+                isTrue: true,
+                explanation: '✅ <b>Верно!</b> Перед СТ и Щ — А (растú, вырáщивать), перед С — О (вы́рос, зáросли). Исключения: росток, отрасль и др.'
+            }, {
+                id: 9,
+                statement: 'Слова <b>«росток»</b>, <b>«отрасль»</b> являются исключениями из правила чередования -раст-/-рос-.',
+                isTrue: true,
+                explanation: '✅ <b>Верно!</b> Это исключения: «росток» пишется с О перед С, «отрасль» — с А перед С. Также: Ростов, Ростислав, ростовщик.'
+            }, {
+                id: 10,
+                statement: 'В корне <b>-равн-/-ровн-</b> буква <b>А</b> пишется в словах со значением <b>«гладкий, прямой»</b>.',
+                isTrue: false,
+                explanation: '❌ <b>Неверно.</b> А пишется в значении «равный, одинаковый» (равенство), О — в значении «ровный, гладкий» (ровный). Исключения: равнина, ровесник.'
+            }, {
+                id: 11,
+                statement: 'В корне <b>-мак-/-мок-</b> буква <b>А</b> пишется в значении «погружать в жидкость», <b>О</b> — в значении «пропускать жидкость».',
+                isTrue: true,
+                explanation: '✅ <b>Верно!</b> А — «погружать» (макáть в чай), О — «пропускать жидкость, мокнуть» (вымóкнуть, промокáшка).'
+            }, {
+                id: 12,
+                statement: 'В корне <b>-скак-/-скоч-</b> перед <b>К</b> пишется <b>А</b>, перед <b>Ч</b> пишется <b>О</b>.',
+                isTrue: true,
+                explanation: '✅ <b>Верно!</b> Перед К — А (скакáть), перед Ч — О (вы́скочить). Исключения: скачóк, скачý.'
+            }, {
+                id: 13,
+                statement: 'В слове <b>«пловец»</b> в корне пишется буква <b>А</b> согласно правилу чередования -плав-/-плов-.',
+                isTrue: false,
+                explanation: '❌ <b>Неверно.</b> «Пловец» — исключение, пишется с О. Обычно в корне -плав-/-плов- пишется А (плáвать), но: пловéц, пловчúха. Также: плывýн (Ы).'
+            }, {
+                id: 14,
+                statement: 'В корне <b>-твар-/-твор-</b> без ударения всегда пишется <b>О</b>.',
+                isTrue: true,
+                explanation: '✅ <b>Верно!</b> Без ударения — О (творúть, творéние), под ударением — то, что слышится (тварь, твóрчество). Исключение: ýтварь.'
+            }, {
+                id: 15,
+                statement: 'В корне <b>-клан-/-клон-</b> под ударением пишется то, что слышится, без ударения — <b>О</b>.',
+                isTrue: true,
+                explanation: '✅ <b>Верно!</b> Без ударения — О (поклонúться, склонéние), под ударением — А или О по произношению (клáняться, поклóн).'
+            }, {
+                id: 16,
+                statement: 'В слове <b>«замереть»</b> в корне пишется <b>Е</b>, потому что после корня нет суффикса <b>-а-</b>.',
+                isTrue: true,
+                explanation: '✅ <b>Верно!</b> В корне -мер-/-мир- пишется И с суффиксом -а- (замирáть) и Е без него (замерéть). Здесь суффикса -а- нет — пишем Е.'
+            }];
+
+            // ============ СОСТОЯНИЕ ИГРЫ ============
+            const totalQuestions = questions.length;
+            let answeredMap = {}; // { questionId: 'correct' | 'incorrect' }
+            let score = 0;
+            let currentQuestionId = null;
+            let isAnswerSubmitted = false;
+
+            // ============ DOM ЭЛЕМЕНТЫ ============
+            const cardGrid = document.getElementById('cardGrid');
+            const scoreDisplay = document.getElementById('scoreDisplay');
+            const answeredCountEl = document.getElementById('answeredCount');
+            const progressDots = document.getElementById('progressDots');
+            const modalOverlay = document.getElementById('modalOverlay');
+            const questionNumber = document.getElementById('questionNumber');
+            const questionText = document.getElementById('questionText');
+            const btnTruth = document.getElementById('btnTruth');
+            const btnLie = document.getElementById('btnLie');
+            const confirmationText = document.getElementById('confirmationText');
+            const closeBtn = document.getElementById('closeBtn');
+            const completionOverlay = document.getElementById('completionOverlay');
+            const finalScoreEl = document.getElementById('finalScore');
+            const gradeText = document.getElementById('gradeText');
+
+            // ============ ФОН С ПЛАВАЮЩИМИ БУКВАМИ ============
+            function createBackgroundLetters() {
+                const container = document.getElementById('bgLetters');
+                const letters = ['А', 'О', 'Е', 'И', 'Ё', 'Ю', 'Я', 'Э', 'Ы', 'а', 'о', 'е', 'и', 'ё', 'ю', 'я'];
+                const count = 28;
+                const frag = document.createDocumentFragment();
+                for (let i = 0; i < count; i++) {
+                    const span = document.createElement('span');
+                    span.className = 'bg-letter';
+                    span.textContent = letters[Math.floor(Math.random() * letters.length)];
+                    span.style.setProperty('--x', Math.random() * 94 + '%');
+                    span.style.setProperty('--y', Math.random() * 90 + '%');
+                    span.style.setProperty('--size', (Math.random() * 45 + 22) + 'px');
+                    span.style.setProperty('--dur', (Math.random() * 18 + 16) + 's');
+                    span.style.setProperty('--delay', (Math.random() * 14) + 's');
+                    if (Math.random() > 0.5) {
+                        span.style.animationName = 'floatLetterAlt';
+                    }
+                    frag.appendChild(span);
+                }
+                container.appendChild(frag);
+            }
+
+            // ============ ПОСТРОЕНИЕ СЕТКИ ============
+            function buildGrid() {
+                cardGrid.innerHTML = '';
+                progressDots.innerHTML = '';
+                for (let i = 0; i < totalQuestions; i++) {
+                    const q = questions[i];
+                    // Карточка
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.setAttribute('data-id', q.id);
+                    card.innerHTML = `
+                <span class="card-number">${q.id}</span>
+                <span class="result-icon"></span>
+              `;
+                    card.addEventListener('click', () => openQuestion(q.id));
+                    cardGrid.appendChild(card);
+                    // Точка прогресса
+                    const dot = document.createElement('span');
+                    dot.className = 'progress-dot';
+                    dot.setAttribute('data-dot-id', q.id);
+                    progressDots.appendChild(dot);
+                }
+            }
+
+            function getCardElement(questionId) {
+                return cardGrid.querySelector(`[data-id="${questionId}"]`);
+            }
+            function getDotElement(questionId) {
+                return progressDots.querySelector(`[data-dot-id="${questionId}"]`);
+            }
+
+            // ============ ОТКРЫТИЕ ВОПРОСА ============
+            function openQuestion(questionId) {
+                if (answeredMap.hasOwnProperty(questionId)) return; // уже отвечен
+                if (isAnswerSubmitted && currentQuestionId !== null) return; // модалка ещё активна
+
+                const q = questions.find(q => q.id === questionId);
+                if (!q) return;
+
+                currentQuestionId = questionId;
+                isAnswerSubmitted = false;
+
+                // Сброс кнопок и текста
+                btnTruth.disabled = false;
+                btnLie.disabled = false;
+                btnTruth.className = 'btn btn-truth';
+                btnLie.className = 'btn btn-lie';
+                confirmationText.className = 'confirmation-text';
+                confirmationText.textContent = '';
+                closeBtn.classList.remove('show');
+
+                questionNumber.textContent = q.id;
+                questionText.innerHTML = q.statement;
+
+                modalOverlay.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            // ============ ОТПРАВКА ОТВЕТА ============
+            function submitAnswer(userAnswer) {
+                if (isAnswerSubmitted) return;
+                if (currentQuestionId === null) return;
+
+                const q = questions.find(q => q.id === currentQuestionId);
+                if (!q) return;
+
+                isAnswerSubmitted = true;
+                const isCorrect = (userAnswer === q.isTrue);
+
+                // Блокируем кнопки
+                btnTruth.disabled = true;
+                btnLie.disabled = true;
+
+                // Подсвечиваем выбранную кнопку
+                const chosenBtn = userAnswer ? btnTruth : btnLie;
+                const otherBtn = userAnswer ? btnLie : btnTruth;
+
+                if (isCorrect) {
+                    chosenBtn.classList.add('correct-chosen');
+                    confirmationText.className = 'confirmation-text correct-conf show';
+                    score += 10;
+                    answeredMap[currentQuestionId] = 'correct';
+                } else {
+                    chosenBtn.classList.add('incorrect-chosen');
+                    // Подсвечиваем правильную кнопку
+                    if (q.isTrue) {
+                        btnTruth.classList.add('correct-highlight');
+                    } else {
+                        btnLie.classList.add('correct-highlight');
+                    }
+                    confirmationText.className = 'confirmation-text incorrect-conf show';
+                    answeredMap[currentQuestionId] = 'incorrect';
+                }
+
+                confirmationText.innerHTML = q.explanation;
+                closeBtn.classList.add('show');
+
+                // Обновляем карточку и точку
+                updateCardAndDot(currentQuestionId, isCorrect);
+                updateScoreDisplay();
+                updateAnsweredCount();
+
+                // Проверка на завершение
+                if (Object.keys(answeredMap).length >= totalQuestions) {
+                    setTimeout(showCompletion, 800);
+                }
+            }
+
+            function updateCardAndDot(questionId, isCorrect) {
+                const card = getCardElement(questionId);
+                const dot = getDotElement(questionId);
+                if (card) {
+                    card.classList.add('answered');
+                    card.classList.add(isCorrect ? 'correct-card' : 'incorrect-card');
+                    const icon = card.querySelector('.result-icon');
+                    if (icon) {
+                        icon.textContent = isCorrect ? '✓' : '✗';
+                    }
+                }
+                if (dot) {
+                    dot.classList.add(isCorrect ? 'done-correct' : 'done-incorrect');
+                }
+            }
+
+            function updateScoreDisplay() {
+                scoreDisplay.textContent = score;
+                scoreDisplay.classList.remove('pulse');
+                void scoreDisplay.offsetWidth;
+                scoreDisplay.classList.add('pulse');
+            }
+
+            function updateAnsweredCount() {
+                const count = Object.keys(answeredMap).length;
+                answeredCountEl.textContent = count;
+            }
+
+            // ============ ЗАКРЫТИЕ МОДАЛЬНОГО ОКНА ============
+            function closeModal() {
+                if (!isAnswerSubmitted) return; // Нельзя закрыть до ответа
+                modalOverlay.classList.remove('active');
+                document.body.style.overflow = '';
+                currentQuestionId = null;
+                isAnswerSubmitted = false;
+            }
+
+            // Закрытие по клику на оверлей (только после ответа)
+            modalOverlay.addEventListener('click', function(e) {
+                if (e.target === modalOverlay && isAnswerSubmitted) {
+                    closeModal();
+                }
+            });
+
+            // Закрытие по клавише Escape (только после ответа)
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && isAnswerSubmitted && modalOverlay.classList.contains('active')) {
+                    closeModal();
+                }
+            });
+
+            // ============ ЗАВЕРШЕНИЕ ИГРЫ ============
+            function showCompletion() {
+                finalScoreEl.textContent = score + ' / ' + (totalQuestions * 10);
+                const pct = score / (totalQuestions * 10);
+                let grade;
+                if (pct >= 0.9) grade = '🌟 Отлично! Ты настоящий знаток чередований!';
+                else if (pct >= 0.7) grade = '👍 Хорошо! Ещё немного практики — и будет идеально!';
+                else if (pct >= 0.5) grade = '📚 Неплохо! Повтори правила и попробуй снова.';
+                else grade = '💪 Стоит подучить правила. Не сдавайся и попробуй ещё раз!';
+                gradeText.textContent = grade;
+                completionOverlay.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function restartGame() {
+                answeredMap = {};
+                score = 0;
+                currentQuestionId = null;
+                isAnswerSubmitted = false;
+                scoreDisplay.textContent = '0';
+                answeredCountEl.textContent = '0';
+                completionOverlay.classList.remove('active');
+                modalOverlay.classList.remove('active');
+                document.body.style.overflow = '';
+                buildGrid();
+            }
+
+            // Закрытие завершающего экрана по клику вне карточки
+            completionOverlay.addEventListener('click', function(e) {
+                if (e.target === completionOverlay) {
+                    restartGame();
+                }
+            });
+
+            // ============ ИНИЦИАЛИЗАЦИЯ ============
+            function init() {
+                createBackgroundLetters();
+                buildGrid();
+                scoreDisplay.textContent = '0';
+                answeredCountEl.textContent = '0';
+            }
+
+            // Глобальные функции для onclick в HTML
+            window.submitAnswer = submitAnswer;
+            window.closeModal = closeModal;
+            window.restartGame = restartGame;
+
+            init();
+        })();
+    </script>
+</body>
+</html>
